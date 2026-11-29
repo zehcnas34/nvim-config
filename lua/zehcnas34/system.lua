@@ -285,7 +285,7 @@ function M.load_system()
 
     return aspect.system {
         config = {},
-        themes = { colorscheme = 'modus' },
+        themes = { colorscheme = 'zonokai' },
         ui = { theme = aspect.ref 'themes' },
         editing = {},
         navigation = {},

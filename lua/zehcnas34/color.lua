@@ -69,8 +69,11 @@ end
 
 function rgb.parse(str)
     assert(type(str) == "string", "rgb be a string")
-    assert(#str == 7, "rgb should be in #XXXXXX format")
     assert(str:sub(1, 1) == "#", "rgb should lead with #")
+    if #str == 4 then -- #RGB shorthand, as in the emacs theme's "#eee"
+        str = "#" .. str:sub(2, 2):rep(2) .. str:sub(3, 3):rep(2) .. str:sub(4, 4):rep(2)
+    end
+    assert(#str == 7, "rgb should be in #XXXXXX format")
 
     return rgb.new{
         red   = tonumber(str:sub(2, 3), 16) / 255,
@@ -141,12 +144,41 @@ function rgb.lighten(tbl, percent)
     return hsl:to_rgb()
 end
 
+-- Emacs `color-lighten-name` semantics: shift HSL lightness by `percent`
+-- points (absolute), rather than by a fraction of the current lightness.
+function rgb.shift(tbl, percent)
+    local hsl = tbl:to_hsl()
+    hsl.lightness = util.clamp(hsl.lightness + percent / 100)
+    return hsl:to_rgb()
+end
+
+-- Blend toward `other` by `t` (0 = self, 1 = other).
+function rgb.mix(tbl, other, t)
+    return rgb.new{
+        red   = tbl.red + (other.red - tbl.red) * t,
+        green = tbl.green + (other.green - tbl.green) * t,
+        blue  = tbl.blue + (other.blue - tbl.blue) * t,
+    }
+end
+
+-- Emacs `color-complement`: invert each channel.
+function rgb.complement(tbl)
+    return rgb.new{
+        red   = 1 - tbl.red,
+        green = 1 - tbl.green,
+        blue  = 1 - tbl.blue,
+    }
+end
+
 rgb.meta = {
     __tostring = rgb.tostring,
     __index = {
         to_hsl = rgb.to_hsl,
         darken = rgb.darken,
-        lighten = rgb.lighten
+        lighten = rgb.lighten,
+        shift = rgb.shift,
+        mix = rgb.mix,
+        complement = rgb.complement,
     },
 }
 
