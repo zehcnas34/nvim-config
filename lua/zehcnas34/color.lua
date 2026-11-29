@@ -79,11 +79,12 @@ function rgb.parse(str)
     }
 end
 
+local function channel_hex(v)
+    return string.format("%02x", math.floor(util.clamp(v) * 255 + 0.5))
+end
+
 function rgb.tostring(obj)
-    red = string.format("%02x", math.floor(obj.red * 255))
-    green = string.format("%02x", math.floor(obj.green * 255))
-    blue = string.format("%02x", math.floor(obj.blue * 255))
-    return "#" .. red .. green .. blue
+    return "#" .. channel_hex(obj.red) .. channel_hex(obj.green) .. channel_hex(obj.blue)
 end
 
 function rgb.to_hsl(form)
@@ -147,9 +148,6 @@ rgb.meta = {
         darken = rgb.darken,
         lighten = rgb.lighten
     },
-    __close = function()
-        vim.print("closing")
-    end
 }
 
 function hsl.new(tbl)
@@ -193,7 +191,8 @@ hsl.meta = {
 }
 
 function util.is_augment(color_name)
-    return color_name:find("+") or color_name:find("-")
+    -- the modifier is the last `+N` / `-N` suffix, so aliases may contain `-`
+    return color_name:match("()[+-]%d+%.?%d*$")
 end
 
 function util.parse_augment(color_name)

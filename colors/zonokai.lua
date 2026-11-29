@@ -304,30 +304,15 @@ hi { "NvimTreeOpenedFolderName", fg = p"cyan", bold = true }
 hi { "NvimTreeSpecialFile", fg = p"orange", bold = true }
 
 -- ==========================================
--- 11. Legacy Lowercase Aliases for Safety
+-- 11. Legacy overrides
 -- ==========================================
-hi { "normal", link = "Normal" }
-hi { "comment", link = "Comment" }
--- Standard Monokai used purple for Constant and yellow for String,
--- but the legacy config defined constant = magenta, and statement = blue.
--- We map these lowercases precisely to their legacy values to preserve the exact experience.
-hi { "constant", fg = p"magenta" }
-hi { "identifier", fg = p"cyan-20" }
-hi { "statement", fg = p"blue" }
-hi { "preproc", fg = p"blue+20" }
-hi { "type", fg = p"orange+34" }
-hi { "delimiter", link = "Delimiter" }
-hi { "error", link = "Error" }
-hi { "todo", link = "Todo" }
-hi { "cursearch", link = "CurSearch" }
-hi { "search", link = "Search" }
-hi { "cursorline", link = "CursorLine" }
-hi { "cursorcolumn", link = "CursorColumn" }
-hi { "cursorlinenr", link = "CursorLineNr" }
-hi { "linenr", link = "LineNr" }
-hi { "folded", link = "Folded" }
-hi { "signcolumn", link = "SignColumn" }
-hi { "foldcolumn", link = "FoldColumn" }
+-- Highlight group names are case-insensitive, so these replace the
+-- definitions above (the legacy config used magenta constants, blue statements).
+hi { "Constant", fg = p"magenta" }
+hi { "Identifier", fg = p"cyan-20" }
+hi { "Statement", fg = p"blue" }
+hi { "PreProc", fg = p"blue+20" }
+hi { "Type", fg = p"orange+34" }
 hi { "Added", fg = p"green+20" }
 hi { "Changed", fg = p"orange+20" }
 hi { "Removed", fg = p"red+20" }
