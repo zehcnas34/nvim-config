@@ -1,6 +1,7 @@
 local M = {}
 
 local aspect = require('zehcnas34.aspect')
+local s = require('zehcnas34.spec')
 
 local function gh(x) return 'https://github.com/' .. x end
 local map = vim.keymap.set
@@ -35,8 +36,14 @@ aspect.describe {
 -- }}}
 
 -- {{{ themes
+s.def('themes/opts', s.keys {
+    req = { colorscheme = s.string },
+    closed = true,
+})
+
 aspect.describe {
     'themes',
+    spec = 'themes/opts',
     packages = {
         gh('miikanissi/modus-themes.nvim'),
         gh('morhetz/gruvbox'),
@@ -215,8 +222,15 @@ aspect.describe {
 -- }}}
 
 -- {{{ treesitter
+s.def('treesitter/language', s.and_(s.string, s.pred('parser name', function (v) return v:match('^[%w_]+$') end)))
+s.def('treesitter/opts', s.keys {
+    req = { languages = s.coll_of('treesitter/language', { min = 1 }) },
+    closed = true,
+})
+
 aspect.describe {
     'treesitter',
+    spec = 'treesitter/opts',
     packages = {
         { src = gh('nvim-treesitter/nvim-treesitter'), version = 'main' },
     },
@@ -235,8 +249,19 @@ aspect.describe {
 -- }}}
 
 -- {{{ lsp
+s.def('lsp/server', s.string)
+s.def('lsp/opts', s.keys {
+    req = { servers = s.coll_of('lsp/server') },
+    opt = {
+        excluded = s.map_of('lsp/server', s.boolean),
+        settings = s.map_of('lsp/server', s.table), -- passed to vim.lsp.config
+    },
+    closed = true,
+})
+
 aspect.describe {
     'lsp',
+    spec = 'lsp/opts',
     packages = {
         gh('neovim/nvim-lspconfig'),
     },

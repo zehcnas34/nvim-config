@@ -6,6 +6,7 @@
 --       prep = function(opts) end,              -- runs before packages are added
 --       init = function(opts) return value end, -- opts has refs resolved
 --       halt = function(value, opts) end,       -- teardown, reverse order
+--       spec = 'name/opts',                     -- zehcnas34.spec, checked before prep
 --   }
 --
 --   aspect.system {
@@ -71,6 +72,7 @@ function Component.new(spec)
         prep = spec.prep,
         init = spec.init,
         halt = spec.halt,
+        spec = spec.spec, -- zehcnas34.spec for this component's opts
     }, Component)
 end
 -- }}}
@@ -133,10 +135,26 @@ function State:compute_order()
     self.deps = deps
 end
 
+-- Check every component's opts against its spec before anything runs.
+-- Refs are not resolved yet, so they are let through here.
+function State:validate()
+    local spec = require('zehcnas34.spec')
+    for _, name in ipairs(self.order) do
+        local def = self.registry[name]
+        if def.spec then
+            local msg = spec.explain(def.spec, self.config[name], { skip = is_ref, root = name })
+            if msg then
+                self.status[name] = 'invalid'
+                report('invalid opts:\n' .. msg)
+            end
+        end
+    end
+end
+
 function State:prep()
     for _, name in ipairs(self.order) do
         local def = self.registry[name]
-        if def.prep then
+        if def.prep and self.status[name] ~= 'invalid' then
             local ok, err = pcall(def.prep, self.config[name])
             if not ok then report(name .. ' prep failed: ' .. tostring(err)) end
         end
@@ -146,7 +164,8 @@ end
 function State:add_packages()
     local packages, seen = {}, {}
     for _, name in ipairs(self.order) do
-        for _, pack in ipairs(self.registry[name].packages) do
+        local packs = self.status[name] == 'invalid' and {} or self.registry[name].packages
+        for _, pack in ipairs(packs) do
             local src = type(pack) == 'table' and pack.src or pack
             if not seen[src] then
                 seen[src] = true
@@ -158,6 +177,7 @@ function State:add_packages()
 end
 
 function State:init_one(name)
+    if self.status[name] == 'invalid' then return end
     for dep in pairs(self.deps[name]) do
         if self.status[dep] ~= 'running' then
             self.status[name] = 'skipped'
@@ -224,6 +244,7 @@ function M.system(config)
     state.config = active
     state.values, state.status = {}, {}
     state:compute_order()
+    state:validate()
     state:prep()
     state:add_packages()
     state:init()
