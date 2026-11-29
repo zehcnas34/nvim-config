@@ -1,3 +1,4 @@
+-- vim: foldmethod=marker
 -- Zonokai: port of https://github.com/zehcnas34/zonokai-emacs
 --
 --   :colorscheme zonokai      blue (dark), the original default

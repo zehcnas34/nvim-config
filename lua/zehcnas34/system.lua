@@ -1,11 +1,12 @@
+-- vim: foldmethod=marker
 local M = {}
-
+-- {{{ prelude
 local aspect = require('zehcnas34.aspect')
 local s = require('zehcnas34.spec')
 
 local function gh(x) return 'https://github.com/' .. x end
 local map = vim.keymap.set
-
+-- }}}
 -- {{{ config
 aspect.describe {
     'config',
@@ -34,7 +35,6 @@ aspect.describe {
     end,
 }
 -- }}}
-
 -- {{{ themes
 s.def('themes/opts', s.keys {
     req = { colorscheme = s.string },
@@ -54,7 +54,6 @@ aspect.describe {
     end,
 }
 -- }}}
-
 -- {{{ ui
 aspect.describe {
     'ui',
@@ -118,7 +117,6 @@ aspect.describe {
     end,
 }
 -- }}}
-
 -- {{{ editing
 aspect.describe {
     'editing',
@@ -141,7 +139,6 @@ aspect.describe {
     end,
 }
 -- }}}
-
 -- {{{ navigation
 aspect.describe {
     'navigation',
@@ -170,7 +167,6 @@ aspect.describe {
     end,
 }
 -- }}}
-
 -- {{{ files
 aspect.describe {
     'files',
@@ -186,7 +182,6 @@ aspect.describe {
     end,
 }
 -- }}}
-
 -- {{{ git
 aspect.describe {
     'git',
@@ -203,7 +198,6 @@ aspect.describe {
     end,
 }
 -- }}}
-
 -- {{{ completion
 aspect.describe {
     'completion',
@@ -220,7 +214,6 @@ aspect.describe {
     end,
 }
 -- }}}
-
 -- {{{ treesitter
 s.def('treesitter/language', s.and_(s.string, s.pred('parser name', function (v) return v:match('^[%w_]+$') end)))
 s.def('treesitter/opts', s.keys {
@@ -247,7 +240,6 @@ aspect.describe {
     end,
 }
 -- }}}
-
 -- {{{ lsp
 s.def('lsp/server', s.string)
 s.def('lsp/opts', s.keys {
@@ -276,7 +268,6 @@ aspect.describe {
     end,
 }
 -- }}}
-
 -- {{{ clojure
 aspect.describe {
     'clojure',
@@ -288,7 +279,6 @@ aspect.describe {
     end,
 }
 -- }}}
-
 -- {{{ work
 -- asak is not installed through vim.pack; it is expected on the runtimepath
 -- of the work machine.
@@ -303,7 +293,7 @@ aspect.describe {
     end,
 }
 -- }}}
-
+-- {{{ load_system
 function M.load_system()
     local profile = vim.env.NVIM_PROFILE or 'personal'
     local work = profile == 'work'
@@ -338,5 +328,5 @@ function M.load_system()
         work = work and {} or false,
     }
 end
-
+-- }}}
 return M
